@@ -1,35 +1,15 @@
 import { Save, X } from "lucide-react";
 import { useState } from "react";
 
-const emptyForm = {
-  type: "COUPON",
-  name: "",
-  description: "",
-  image_url: "",
-  cost_price: "",
-  margin_percentage: "",
-  value_type: "STRING",
-  value: "",
-};
+import { buildProductPayload, createProductFormState } from "../productFormPayload";
 
 export default function ProductForm({ initial, sold, onSubmit, onCancel }) {
-  const [form, setForm] = useState(initial ? { ...emptyForm, ...initial, value: "" } : emptyForm);
+  const [form, setForm] = useState(() => createProductFormState(initial));
 
   const update = (event) => setForm({ ...form, [event.target.name]: event.target.value });
   const submit = (event) => {
     event.preventDefault();
-    const payload = { ...form };
-    if (initial) {
-      delete payload.type;
-      if (!payload.value) delete payload.value;
-      if (sold) {
-        delete payload.cost_price;
-        delete payload.margin_percentage;
-        delete payload.value_type;
-        delete payload.value;
-      }
-    }
-    onSubmit(payload);
+    onSubmit(buildProductPayload(form, { editing: Boolean(initial), sold }));
   };
 
   return (
