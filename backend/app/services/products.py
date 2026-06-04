@@ -8,6 +8,7 @@ from app.core.errors import (
     coupon_value_already_exists,
     product_already_sold,
     product_not_found,
+    validation_error,
 )
 from app.db import queries
 from app.db.models import Coupon, Product
@@ -18,14 +19,21 @@ PROTECTED_SOLD_FIELDS = {"cost_price", "margin_percentage", "value_type", "value
 
 
 def _raise_integrity_error(error: IntegrityError) -> None:
-    constraint_name = getattr(error.orig, "diag", None)
-    if constraint_name and constraint_name.constraint_name == "uq_coupons_value_type_value":
+    constraint_name = getattr(getattr(error.orig, "diag", None), "constraint_name", None)
+    if constraint_name == "uq_coupons_value_type_value":
         raise coupon_value_already_exists() from error
     raise error
 
 
+def _validate_calculated_price(cost_price, margin_percentage) -> None:
+    try:
+        calculate_minimum_sell_price(cost_price, margin_percentage)
+    except ValueError as error:
+        raise validation_error(str(error)) from error
+
+
 def create_coupon(session: Session, data: AdminProductCreate) -> tuple[Product, Coupon]:
-    calculate_minimum_sell_price(data.cost_price, data.margin_percentage)
+    _validate_calculated_price(data.cost_price, data.margin_percentage)
     product = Product(
         type=data.type.value,
         name=data.name,
@@ -83,7 +91,7 @@ def update_coupon(
             if "margin_percentage" in fields:
                 coupon.margin_percentage = fields["margin_percentage"]
 
-            calculate_minimum_sell_price(coupon.cost_price, coupon.margin_percentage)
+            _validate_calculated_price(coupon.cost_price, coupon.margin_percentage)
             if fields:
                 product.updated_at = datetime.now(UTC)
             session.flush()

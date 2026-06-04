@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict, PlainSerializer
 
 MoneyOut = Annotated[
     Decimal,
-    PlainSerializer(lambda value: float(value), return_type=float, when_used="json"),
+    PlainSerializer(str, return_type=str, when_used="json"),
 ]
 
 

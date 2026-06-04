@@ -44,7 +44,7 @@ def test_reseller_purchase_returns_coupon_value_and_no_store_header(client):
     assert response.headers["cache-control"] == "no-store"
     assert response.json() == {
         "product_id": product["id"],
-        "final_price": 120.0,
+        "final_price": "120.0",
         "value_type": "STRING",
         "value": "AMAZON-SECRET",
     }
@@ -60,7 +60,7 @@ def test_reseller_purchase_succeeds_at_exact_minimum_price(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["final_price"] == 100.0
+    assert response.json()["final_price"] == "100.0"
 
 
 def test_customer_purchase_uses_minimum_price_and_rejects_override(client):
@@ -74,7 +74,7 @@ def test_customer_purchase_uses_minimum_price_and_rejects_override(client):
 
     assert invalid.status_code == 400
     assert success.status_code == 200
-    assert success.json()["final_price"] == 100.0
+    assert success.json()["final_price"] == "100.00"
 
 
 def test_sold_product_disappears_from_catalog_and_second_purchase_conflicts(client):

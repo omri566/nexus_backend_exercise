@@ -95,4 +95,4 @@ class AdminProductResponse(StrictSchema):
 
 
 def changed_fields(model: AdminProductPatch) -> dict[str, Any]:
-    return model.model_dump(exclude_unset=True)
+    return model.model_dump(exclude_unset=True, exclude_none=True)

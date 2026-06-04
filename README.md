@@ -89,6 +89,7 @@ The successful purchase response is the only API response that returns the coupo
 - Purchase, protected admin update, and delete operations lock the same product row.
 - Coupon values are write-only through admin APIs and are never logged.
 - Successful purchase responses use `Cache-Control: no-store`.
+- Direct customer purchases require explicit confirmation of the product and final price.
 - Admin and reseller bearer tokens are distinct, validated at startup, and compared in constant time.
 
 ## Error Format

@@ -174,6 +174,51 @@ h2 {
   object-fit: contain;
 }
 
+.modal-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(12 20 16 / 62%);
+}
+
+.confirmation-dialog {
+  width: min(440px, 100%);
+  border-radius: 8px;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+}
+
+.dialog-heading,
+.confirmation-price,
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog-heading h2 {
+  margin-bottom: 0;
+}
+
+.confirmation-price {
+  margin: 24px 0;
+  padding: 14px 0;
+  border-block: 1px solid #d8ddda;
+}
+
+.confirmation-price strong {
+  font-size: 24px;
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+}
+
 .token-bar {
   justify-content: flex-start;
   margin-bottom: 28px;

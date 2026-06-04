@@ -17,8 +17,35 @@ def test_admin_can_update_unsold_coupon_without_returning_secret(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["minimum_sell_price"] == 112.5
+    assert response.json()["minimum_sell_price"] == "112.50"
     assert "value" not in response.json()
+
+
+def test_admin_patch_ignores_explicit_null_fields(client):
+    product = create_coupon(client)
+
+    response = client.patch(
+        f"/api/v1/admin/products/{product['id']}",
+        headers=ADMIN_HEADERS,
+        json={"value_type": None, "value": None, "cost_price": None},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["value_type"] == "STRING"
+    assert response.json()["cost_price"] == "80.00"
+
+
+def test_admin_patch_returns_validation_error_when_calculated_price_overflows(client):
+    product = create_coupon(client)
+
+    response = client.patch(
+        f"/api/v1/admin/products/{product['id']}",
+        headers=ADMIN_HEADERS,
+        json={"cost_price": 9_999_999_999.99},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error_code"] == "VALIDATION_ERROR"
 
 
 def test_admin_cannot_change_or_delete_sold_coupon(client):

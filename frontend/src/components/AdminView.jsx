@@ -99,7 +99,7 @@ export default function AdminView() {
                       <strong>{product.name}</strong>
                       <small>{product.value_type}</small>
                     </td>
-                    <td>${product.minimum_sell_price.toFixed(2)}</td>
+                    <td>${Number(product.minimum_sell_price).toFixed(2)}</td>
                     <td>
                       <span className={`status ${product.sold_at ? "sold" : "available"}`}>
                         {product.sold_at ? "Sold" : "Available"}

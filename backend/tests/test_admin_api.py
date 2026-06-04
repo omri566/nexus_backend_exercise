@@ -36,7 +36,7 @@ def test_admin_create_calculates_price_and_never_returns_coupon_value(client, db
 
     assert response.status_code == 201
     body = response.json()
-    assert body["minimum_sell_price"] == 100.0
+    assert body["minimum_sell_price"] == "100.00"
     assert body["has_value"] is True
     assert "value" not in body
 
@@ -51,6 +51,21 @@ def test_admin_rejects_client_supplied_minimum_price(client):
         "/api/v1/admin/products",
         headers=ADMIN_HEADERS,
         json=coupon_payload(minimum_sell_price=1),
+    )
+
+    assert response.status_code == 400
+    assert response.json()["error_code"] == "VALIDATION_ERROR"
+
+
+def test_admin_create_returns_validation_error_when_calculated_price_overflows(client):
+    response = client.post(
+        "/api/v1/admin/products",
+        headers=ADMIN_HEADERS,
+        json=coupon_payload(
+            cost_price=9_999_999_999.99,
+            margin_percentage=1,
+            value="OVERFLOW-CREATE-SECRET",
+        ),
     )
 
     assert response.status_code == 400
