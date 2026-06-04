@@ -10,6 +10,10 @@ from app.services.pricing import calculate_minimum_sell_price
 AVAILABLE_STRING_ID = uuid.UUID("10000000-0000-0000-0000-000000000001")
 AVAILABLE_IMAGE_ID = uuid.UUID("10000000-0000-0000-0000-000000000002")
 SOLD_STRING_ID = uuid.UUID("10000000-0000-0000-0000-000000000003")
+STREAMING_ID = uuid.UUID("10000000-0000-0000-0000-000000000004")
+GAMING_ID = uuid.UUID("10000000-0000-0000-0000-000000000005")
+CINEMA_ID = uuid.UUID("10000000-0000-0000-0000-000000000006")
+GROCERY_ID = uuid.UUID("10000000-0000-0000-0000-000000000007")
 AMAZON_IMAGE_URL = (
     "https://images.unsplash.com/photo-1523474253046-8cd2748b5fd2?auto=format&fit=crop&w=800&q=80"
 )
@@ -18,6 +22,18 @@ COFFEE_IMAGE_URL = (
 )
 SOLD_IMAGE_URL = (
     "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&q=80"
+)
+STREAMING_IMAGE_URL = (
+    "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80"
+)
+GAMING_IMAGE_URL = (
+    "https://images.unsplash.com/photo-1493711662062-fa541adb3fc8?auto=format&fit=crop&w=800&q=80"
+)
+CINEMA_IMAGE_URL = (
+    "https://images.unsplash.com/photo-1489185078527-9fce662d6c70?auto=format&fit=crop&w=800&q=80"
+)
+GROCERY_IMAGE_URL = (
+    "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80"
 )
 
 
@@ -82,6 +98,61 @@ def seed() -> None:
             )
         session.get(Product, AVAILABLE_IMAGE_ID).image_url = COFFEE_IMAGE_URL
         statuses.append((AVAILABLE_IMAGE_ID, "available"))
+
+        available_coupons = [
+            {
+                "product_id": STREAMING_ID,
+                "name": "Streaming Month Pass",
+                "description": "One month of premium streaming",
+                "image_url": STREAMING_IMAGE_URL,
+                "cost_price": Decimal("9.00"),
+                "margin_percentage": Decimal("20.0000"),
+                "value": "DEMO-STREAM-30-DAYS",
+            },
+            {
+                "product_id": GAMING_ID,
+                "name": "Gaming Store $50 Credit",
+                "description": "Digital credit for games and add-ons",
+                "image_url": GAMING_IMAGE_URL,
+                "cost_price": Decimal("42.00"),
+                "margin_percentage": Decimal("15.0000"),
+                "value": "DEMO-GAMING-50",
+            },
+            {
+                "product_id": CINEMA_ID,
+                "name": "Cinema Night Voucher",
+                "description": "Two movie tickets and popcorn",
+                "image_url": CINEMA_IMAGE_URL,
+                "cost_price": Decimal("24.00"),
+                "margin_percentage": Decimal("25.0000"),
+                "value": "DEMO-CINEMA-NIGHT",
+            },
+            {
+                "product_id": GROCERY_ID,
+                "name": "Fresh Market $25 Coupon",
+                "description": "Redeemable at participating fresh markets",
+                "image_url": GROCERY_IMAGE_URL,
+                "cost_price": Decimal("20.00"),
+                "margin_percentage": Decimal("10.0000"),
+                "value": "DEMO-FRESH-MARKET-25",
+            },
+        ]
+        for coupon_data in available_coupons:
+            product_id = coupon_data["product_id"]
+            if session.get(Product, product_id) is None:
+                _add_coupon(
+                    session,
+                    product_id=product_id,
+                    name=coupon_data["name"],
+                    description=coupon_data["description"],
+                    image_url=coupon_data["image_url"],
+                    cost_price=coupon_data["cost_price"],
+                    margin_percentage=coupon_data["margin_percentage"],
+                    value_type="STRING",
+                    value=coupon_data["value"],
+                )
+            session.get(Product, product_id).image_url = coupon_data["image_url"]
+            statuses.append((product_id, "available"))
 
         if session.get(Product, SOLD_STRING_ID) is None:
             sold = _add_coupon(
