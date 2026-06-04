@@ -1,0 +1,312 @@
+:root {
+  color: #18211d;
+  background: #eef1ef;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #1c5e45;
+  border-radius: 6px;
+  background: #1c5e45;
+  color: white;
+  min-height: 36px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.topbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px max(24px, calc((100vw - 1280px) / 2));
+  background: #17221d;
+  color: white;
+  border-bottom: 4px solid #d7a539;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: 28px;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: #d7a539;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid #4a5751;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented button {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.segmented button.active {
+  background: #f4f6f5;
+  color: #18211d;
+}
+
+.workspace {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+}
+
+.section-heading,
+.product-actions,
+.form-actions,
+.token-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-heading p {
+  margin-bottom: 0;
+  color: #65706a;
+}
+
+.icon-button,
+.row-actions button {
+  width: 36px;
+  padding: 0;
+  border-color: #ccd2cf;
+  background: white;
+  color: #27332d;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.product-card {
+  overflow: hidden;
+  border: 1px solid #d3d8d5;
+  border-radius: 8px;
+  background: white;
+}
+
+.product-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.product-body {
+  padding: 16px;
+}
+
+.product-body p {
+  min-height: 40px;
+  color: #65706a;
+}
+
+.result-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 28px;
+  padding: 20px;
+  border-left: 4px solid #1c5e45;
+  background: white;
+}
+
+.result-panel code {
+  padding: 12px;
+  background: #e8eeeb;
+  font-size: 18px;
+}
+
+.coupon-value-image {
+  width: 160px;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.token-bar {
+  justify-content: flex-start;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ccd2cf;
+}
+
+.token-bar input {
+  width: min(440px, 100%);
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(500px, 1.2fr);
+  gap: 32px;
+}
+
+.product-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.product-form label {
+  display: grid;
+  gap: 6px;
+  color: #56615b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.product-form .wide {
+  grid-column: 1 / -1;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid #bbc4bf;
+  border-radius: 5px;
+  background: white;
+  padding: 8px 10px;
+  color: #18211d;
+}
+
+.secondary {
+  border-color: #aeb8b3;
+  background: white;
+  color: #27332d;
+}
+
+.form-actions {
+  justify-content: flex-end;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border-top: 2px solid #27332d;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #e0e4e2;
+  text-align: left;
+}
+
+th {
+  color: #65706a;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+td small {
+  display: block;
+  margin-top: 3px;
+  color: #77817c;
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.status {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status.available {
+  color: #17633f;
+}
+
+.status.sold,
+.error {
+  color: #a33a31;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .segmented button {
+    flex: 1;
+  }
+
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .workspace,
+  .topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .product-form {
+    grid-template-columns: 1fr;
+  }
+
+  .product-form .wide {
+    grid-column: auto;
+  }
+}

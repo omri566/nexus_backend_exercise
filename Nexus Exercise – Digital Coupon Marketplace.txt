@@ -1,0 +1,238 @@
+﻿Backend Exercise – Digital Coupon Marketplace
+________________
+
+
+1. Overview
+Build a backend system for a digital marketplace that sells coupon-based products through two channels:
+1. Direct customers (via our frontend)
+2. External resellers (via REST API)
+The system must:
+* Support product management (Admin)
+* Enforce strict pricing rules
+* Expose a secure reseller REST API
+* Include a minimal frontend
+* Be fully Dockerized
+* Persist data in a database (of your choosing)
+* The interface must be kept as defined but the internal fields, DB schema and internal implementation are yours to modify, enhance, and adapt to the product in hand.
+The primary focus is backend design, business logic enforcement, and API quality.
+________________
+
+
+2. Domain Model
+2.1 Product (Base Entity)
+Represents a sellable item.
+Fields:
+* id (UUID)
+* name (string)
+* description (string)
+* type (enum: COUPON)
+* image_url (string, required)
+* created_at (timestamp)
+* updated_at (timestamp)
+The system should be designed to allow adding additional product types in the future.
+________________
+
+
+2.2 Coupon (Product Type)
+A Coupon extends Product and represents a digital redeemable asset. (Barcode / QR / Hash)
+2.2.1 Pricing Fields
+* cost_price (decimal, required)
+* margin_percentage (decimal, required)
+* minimum_sell_price (decimal, derived)
+* is_sold (boolean, default: false)
+Pricing Formula
+minimum_sell_price must be calculated server-side:
+minimum_sell_price = cost_price × (1 + margin_percentage / 100)
+Example:
+* cost_price = 80
+* margin_percentage = 25
+* minimum_sell_price = 100
+Rules:
+* cost_price ≥ 0
+* margin_percentage ≥ 0
+* Pricing Fields must NOT be accepted from external client input
+________________
+
+
+2.2.2 Coupon Value
+Each coupon contains a redeemable asset (barcode / QR / …).
+Fields:
+* value_type (ENUM: STRING | IMAGE)
+* value
+Rules:
+* Coupon value is only returned after successful purchase
+________________
+
+
+3. Selling Channels
+The system supports two selling channels.
+________________
+
+
+3.1 Direct Customer (Frontend)
+Customers purchase directly from our website.
+Rules:
+* Display price = minimum_sell_price
+* Customers cannot override price
+* Upon purchase:
+   * Validate product exists
+   * Validate not sold
+   * Mark as sold (atomically)
+   * Return coupon value
+________________
+
+
+3.2 Reseller (External REST API)
+Resellers integrate via API and can resell the coupon at a higher/ equal price.
+Validation rules:
+* reseller_price ≥ minimum_sell_price
+* If reseller_price < minimum_sell_price → reject
+* Operation must be atomic
+Upon success:
+* Mark product as sold
+* Return coupon value
+________________
+
+
+4. REST API Specification (Reseller API)
+________________
+
+
+4.1 Authentication – Bearer Token
+All reseller endpoints require Bearer token:
+Authorization: Bearer <token>
+* Missing or invalid token → 401 Unauthorized
+
+
+
+
+
+________________
+
+
+4.2 Endpoints
+4.2.1 Get Available Products
+GET /api/v1/products
+Returns all unsold products.
+Response 200:
+[
+        {
+                "id": "uuid",
+                "name": "Amazon $100 Coupon",
+                "description": "Gift card",
+                "image_url": "https://...",
+                "price": 100.00
+        }
+]
+Must not include:
+   * Original cost price
+   * Margin percentage
+________________
+
+
+4.2.2 Get Product By ID
+GET /api/v1/products/{productId}
+Response 200:
+{
+        "id": "uuid",
+        "name": "Amazon $100 Coupon",
+        "description": "Gift card",
+        "image_url": "https://...",
+        "price": 100.00
+}
+404 if not found.
+________________
+
+
+4.2.3 Purchase Product
+POST /api/v1/products/{productId}/purchase
+Request:
+{
+        "reseller_price": 120.00
+}
+Server must:
+   1. Validate authentication
+   2. Validate product exists
+   3. Validate not sold
+   4. Validate reseller_price ≥ minimum_sell_price
+   5. Atomically mark as sold
+   6. Return coupon value
+________________
+
+
+Success Response (200)
+If STRING:
+{
+        "product_id": "uuid",
+        "final_price": 120.00,
+        "value_type": "STRING",
+        "value": "ABCD-1234"
+}
+________________
+
+
+Error Format
+All errors must follow:
+{
+        "error_code": "ERROR_NAME",
+        "message": "Human readable message"
+}
+Common error codes:
+   * PRODUCT_NOT_FOUND → 404
+   * PRODUCT_ALREADY_SOLD → 409
+   * RESELLER_PRICE_TOO_LOW → 400
+   * UNAUTHORIZED → 401
+________________
+
+
+6. Admin API (CRUD)
+Admin must be able to:
+   * Create product
+   * Update product
+   * Delete product
+   * View products
+Admin sets:
+   * cost_price
+   * margin_percentage
+   * image_url
+   * coupon value
+Admin API design is up to candidate but must follow REST principles.
+________________
+
+
+7. Frontend Requirements
+A minimal frontend must allow:
+Admin Mode:
+   * Create coupon
+   * View coupons
+Customer Mode:
+   * View available coupons
+   * Purchase coupon
+No complex UI required.
+Focus is functionality.
+________________
+
+
+
+
+8. Technical Requirements
+   * Use any backend language/framework
+   * Use a database (PostgreSQL, MySQL, MongoDB, etc.)
+   * Use proper project structure (controllers/services/repositories)
+   * Proper validation and error handling
+   * AI use is not only permitted, it’s a critical developer tool, and should be used.
+   * However, the candidate must be able to explain the exercise from start to finish.
+   * The application must be fully Dockerized.
+   * Thorough README file with instructions how to activate the project.
+   * Uploaded and shared via github
+   * Make sure no secrets/passwords (cloud / AI agent /… ) are uploaded with it.
+________________
+
+
+
+
+
+
+
+
+Good luck!!
