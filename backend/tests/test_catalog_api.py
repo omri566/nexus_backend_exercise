@@ -31,7 +31,7 @@ def test_catalog_exposes_only_public_fields(client):
             "name": "Amazon Coupon",
             "description": "Gift card",
             "image_url": "https://example.com/amazon.png",
-            "price": "100.00",
+            "price": 100.0,
         }
     ]
 

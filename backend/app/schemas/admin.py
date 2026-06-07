@@ -6,7 +6,7 @@ from typing import Any
 from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 
 from app.db.models import CouponValueType, ProductType
-from app.schemas.common import MoneyOut, StrictSchema
+from app.schemas.common import DecimalOut, MoneyOut, StrictSchema
 from app.services.pricing import (
     validate_coupon_value,
     validate_margin_percentage,
@@ -85,7 +85,7 @@ class AdminProductResponse(StrictSchema):
     description: str
     image_url: str
     cost_price: MoneyOut
-    margin_percentage: MoneyOut
+    margin_percentage: DecimalOut
     minimum_sell_price: MoneyOut
     value_type: CouponValueType
     has_value: bool

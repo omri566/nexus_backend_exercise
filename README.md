@@ -81,7 +81,9 @@ The successful purchase response is the only API response that returns the coupo
 
 ## Design Notes
 
-- `products` contains shared catalog fields and `coupons` contains coupon-specific fields.
+- `products` contains shared catalog fields and `coupons` contains coupon-specific fields. The
+  current API and service layer intentionally support only coupon products; adding another product
+  type would require a new subtype schema, repository/service flow, and migration.
 - A unique `purchases.product_id` row is the definitive sold state.
 - Available-product queries use an indexed anti-join against purchases.
 - Minimum price is calculated dynamically using `Decimal` and always rounded up to the nearest cent.
@@ -106,4 +108,4 @@ The successful purchase response is the only API response that returns the coupo
 The exercise keeps customer purchase anonymous and uses environment-configured admin/reseller
 tokens. Production extensions would include customer payment authorization, multiple reseller
 accounts and token rotation, idempotency keys, pagination, rate limiting, coupon-secret encryption,
-and object storage for uploaded images.
+object storage for uploaded images, and additional product-type implementations.

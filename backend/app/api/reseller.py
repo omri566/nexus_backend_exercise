@@ -7,9 +7,9 @@ from sqlalchemy.orm import Session
 from app.api.catalog import public_product_response
 from app.core.errors import product_not_found
 from app.core.security import require_reseller_token
-from app.db import queries
 from app.db.models import PurchaseChannel
 from app.db.session import get_db
+from app.repositories import products as product_repository
 from app.schemas.public import (
     PublicProductResponse,
     PurchaseResponse,
@@ -26,14 +26,14 @@ router = APIRouter(
 
 @router.get("", response_model=list[PublicProductResponse])
 def list_products(db: Annotated[Session, Depends(get_db)]) -> list[PublicProductResponse]:
-    return [public_product_response(*row) for row in queries.list_available_products(db)]
+    return [public_product_response(*row) for row in product_repository.list_available_products(db)]
 
 
 @router.get("/{product_id}", response_model=PublicProductResponse)
 def get_product(
     product_id: uuid.UUID, db: Annotated[Session, Depends(get_db)]
 ) -> PublicProductResponse:
-    row = queries.get_available_product(db, product_id)
+    row = product_repository.get_available_product(db, product_id)
     if row is None:
         raise product_not_found()
     return public_product_response(*row)

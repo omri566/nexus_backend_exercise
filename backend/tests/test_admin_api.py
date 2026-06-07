@@ -36,7 +36,7 @@ def test_admin_create_calculates_price_and_never_returns_coupon_value(client, db
 
     assert response.status_code == 201
     body = response.json()
-    assert body["minimum_sell_price"] == "100.00"
+    assert body["minimum_sell_price"] == 100.0
     assert body["has_value"] is True
     assert "value" not in body
 
@@ -44,6 +44,18 @@ def test_admin_create_calculates_price_and_never_returns_coupon_value(client, db
     assert coupon is not None
     assert coupon.value == "AMAZON-SECRET"
     assert coupon.cost_price == Decimal("80.00")
+
+
+def test_admin_create_preserves_margin_percentage_precision(client):
+    response = client.post(
+        "/api/v1/admin/products",
+        headers=ADMIN_HEADERS,
+        json=coupon_payload(margin_percentage=12.3456),
+    )
+
+    assert response.status_code == 201
+    assert response.json()["margin_percentage"] == 12.3456
+    assert response.json()["minimum_sell_price"] == 89.88
 
 
 def test_admin_rejects_client_supplied_minimum_price(client):

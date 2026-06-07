@@ -17,7 +17,7 @@ def test_admin_can_update_unsold_coupon_without_returning_secret(client):
     )
 
     assert response.status_code == 200
-    assert response.json()["minimum_sell_price"] == "112.50"
+    assert response.json()["minimum_sell_price"] == 112.5
     assert "value" not in response.json()
 
 
@@ -32,7 +32,7 @@ def test_admin_patch_ignores_explicit_null_fields(client):
 
     assert response.status_code == 200
     assert response.json()["value_type"] == "STRING"
-    assert response.json()["cost_price"] == "80.00"
+    assert response.json()["cost_price"] == 80.0
 
 
 def test_admin_patch_returns_validation_error_when_calculated_price_overflows(client):

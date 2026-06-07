@@ -6,9 +6,9 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import product_not_found
 from app.core.security import require_admin_token
-from app.db import queries
 from app.db.models import Coupon, Product, Purchase
 from app.db.session import get_db
+from app.repositories import products as product_repository
 from app.schemas.admin import AdminProductCreate, AdminProductPatch, AdminProductResponse
 from app.services import products
 from app.services.pricing import calculate_minimum_sell_price
@@ -42,14 +42,14 @@ def _response(product: Product, coupon: Coupon, purchase: Purchase | None) -> Ad
 
 @router.get("", response_model=list[AdminProductResponse])
 def list_products(db: Annotated[Session, Depends(get_db)]) -> list[AdminProductResponse]:
-    return [_response(*row) for row in queries.list_admin_products(db)]
+    return [_response(*row) for row in product_repository.list_admin_products(db)]
 
 
 @router.get("/{product_id}", response_model=AdminProductResponse)
 def get_product(
     product_id: uuid.UUID, db: Annotated[Session, Depends(get_db)]
 ) -> AdminProductResponse:
-    row = queries.get_admin_product(db, product_id)
+    row = product_repository.get_admin_product(db, product_id)
     if row is None:
         raise product_not_found()
     return _response(*row)

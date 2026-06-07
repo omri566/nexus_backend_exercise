@@ -5,9 +5,9 @@ from fastapi import APIRouter, Body, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.api.catalog import public_product_response
-from app.db import queries
 from app.db.models import PurchaseChannel
 from app.db.session import get_db
+from app.repositories import products as product_repository
 from app.schemas.public import (
     CustomerPurchaseRequest,
     PublicProductResponse,
@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/v1/customer/products", tags=["customer"])
 
 @router.get("", response_model=list[PublicProductResponse])
 def list_products(db: Annotated[Session, Depends(get_db)]) -> list[PublicProductResponse]:
-    return [public_product_response(*row) for row in queries.list_available_products(db)]
+    return [public_product_response(*row) for row in product_repository.list_available_products(db)]
 
 
 @router.post("/{product_id}/purchase", response_model=PurchaseResponse)

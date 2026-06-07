@@ -1,7 +1,7 @@
 import logging
 import uuid
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -11,9 +11,10 @@ from app.core.errors import (
     product_not_found,
     reseller_price_too_low,
 )
-from app.db import queries
-from app.db.models import CouponValueType, Purchase, PurchaseChannel
-from app.services.pricing import calculate_minimum_sell_price
+from app.db.models import CouponValueType, PurchaseChannel
+from app.repositories import products as product_repository
+from app.repositories import purchases as purchase_repository
+from app.services.pricing import CENT, calculate_minimum_sell_price
 
 logger = logging.getLogger(__name__)
 
@@ -34,13 +35,13 @@ def purchase_product(
 ) -> PurchaseResult:
     try:
         with session.begin():
-            product = queries.lock_product(session, product_id)
+            product = product_repository.lock_product(session, product_id)
             if product is None:
                 raise product_not_found()
-            coupon = queries.get_coupon(session, product_id)
+            coupon = product_repository.get_coupon(session, product_id)
             if coupon is None:
                 raise product_not_found()
-            if queries.get_purchase_for_product(session, product_id) is not None:
+            if purchase_repository.get_purchase_for_product(session, product_id) is not None:
                 raise product_already_sold()
 
             minimum_price = calculate_minimum_sell_price(
@@ -49,18 +50,17 @@ def purchase_product(
             if channel == PurchaseChannel.RESELLER:
                 if reseller_price is None or reseller_price < minimum_price:
                     raise reseller_price_too_low()
-                final_price = reseller_price
+                final_price = reseller_price.quantize(CENT, rounding=ROUND_HALF_UP)
             else:
                 final_price = minimum_price
 
-            purchase = Purchase(
+            purchase_repository.create_purchase(
+                session,
                 product_id=product_id,
-                channel=channel.value,
+                channel=channel,
                 minimum_sell_price_at_purchase=minimum_price,
                 final_price=final_price,
             )
-            session.add(purchase)
-            session.flush()
             result = PurchaseResult(
                 product_id=product_id,
                 final_price=final_price,
